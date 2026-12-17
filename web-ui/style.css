@@ -39,6 +39,19 @@ body {
     letter-spacing: 2px;
 }
 
+/* Verbindungsstatus: grüner Punkt «Verbunden», roter «Verbindung unterbrochen» */
+.connection-status::before {
+    content: "● ";
+}
+
+.connection-status.connected::before {
+    color: #3fb950;
+}
+
+.connection-status.disconnected::before {
+    color: #f85149;
+}
+
 /* Startbildschirm */
 .start-screen {
     margin: 80px auto;

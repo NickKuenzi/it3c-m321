@@ -140,7 +140,23 @@ gebraucht) und hat dort ihren Test; neu in diesem Schritt ist `describeSendError
 
 **Commit:** `feat: Live-Empfang, Raumwechsel und Neuverbindung ohne Doppelte`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** `docker compose run --rm --build web-ui-tests` grün (9 Tests, neu der
+Test zu S5: dieselbe Nachricht aus Verlauf, Stream und neu geladenem Verlauf erscheint genau einmal,
+und der Test, dass die Liste nach Zeit sortiert bleibt). Im Browser mit drei Fenstern (Anna, Ben,
+Carla) geprüft: S3: je drei Nachrichten von Anna und Ben, jede erschien im anderen Fenster nach
+weniger als 0,1 s, ohne Neuladen und genau einmal, eigene rechts. S4: Carla in «Projekt» sah nichts
+aus «Allgemein»; nach dem Wechsel nach «Allgemein» hatte sie den ganzen Verlauf und bekam die
+nächste Nachricht live; Ben bekam nach seinem Wechsel nach «Projekt» nichts mehr aus «Allgemein»,
+der alte Stream ist also geschlossen. S5: Bei `docker compose restart chat-service` zeigten beide
+Fenster «Verbindung unterbrochen», danach selbst wieder «Verbunden»; zwei Nachrichten, die Ben
+sendete, sobald es wieder ging, kamen bei Anna an; alle 15 Nachrichten einmal, keine doppelt. In
+`app.js` kontrolliert: Gibt `EventSource` auf (Zustand CLOSED), verbindet die Seite alle 2 s selbst
+neu und lädt danach den Verlauf neu, weil die neue Verbindung keine `Last-Event-ID` hat. Die KI hat
+dazu zwei Dinge eingebaut, die nicht im Auftrag standen und die ich übernommen habe: Der Verlauf
+wird nach einer Neuverbindung nach 3 s ein zweites Mal geladen, weil der batch-writer in Stapeln
+schreibt und eine Nachricht kurz noch fehlen kann; und beim Raumwechsel wird der Stream vor dem
+Verlauf geöffnet, damit eine Nachricht genau in diesem Moment nicht verloren geht. Doppelte
+verhindert in beiden Fällen die Liste der angezeigten IDs.
 
 ---
 

@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { createMessageElement, describeSendError, formatTime, isBlank, isOwnMessage } from '../chat.js';
+import { createMessageElement, describeSendError, formatTime, insertMessageIfNew, isBlank, isOwnMessage } from '../chat.js';
 
 /** Eine Nachricht im Format des Servers (Spezifikation 4.2). */
 function buildMessage(content, senderId) {
@@ -119,4 +119,69 @@ test('Fehler beim Senden ergeben eine verständliche Meldung', () => {
     assert.match(serviceStopped, /Eingabefeld/);
     assert.match(noConnection, /Eingabefeld/);
     assert.match(rejected, /abgelehnt/);
+});
+
+/** Eine Nachricht mit eigener ID und Zeit, für die Tests mit mehreren Nachrichten. */
+function buildMessageWithId(id, content, sentAt) {
+    const message = buildMessage(content, 'fremde-id');
+    message.id = id;
+    message.sentAt = sentAt;
+    return message;
+}
+
+/** Zählt, wie oft eine Nachrichten-ID in der Liste vorkommt. */
+function countMessagesWithId(list, id) {
+    let count = 0;
+    for (const child of list.children) {
+        if (child.dataset.messageId === id) {
+            count = count + 1;
+        }
+    }
+    return count;
+}
+
+/**
+ * S5: Eine Nachricht kommt zuerst im Verlauf, dann nochmals über den Stream und
+ * nach der Neuverbindung ein drittes Mal mit dem neu geladenen Verlauf. Sie
+ * erscheint trotzdem genau einmal.
+ */
+test('nach einer Neuverbindung erscheint keine Nachricht doppelt', () => {
+    const document = createDocument();
+    const list = document.getElementById('list');
+    const displayedIds = new Set();
+    const first = buildMessageWithId('aaaaaaaa-0000-4000-8000-000000000001', 'vor dem Neustart', '2026-12-17T10:00:00Z');
+    const second = buildMessageWithId('aaaaaaaa-0000-4000-8000-000000000002', 'während dem Neustart', '2026-12-17T10:01:00Z');
+
+    const fromHistory = insertMessageIfNew(document, list, displayedIds, first, 'eigene-id');
+    const fromStream = insertMessageIfNew(document, list, displayedIds, first, 'eigene-id');
+    const reloadedFirst = insertMessageIfNew(document, list, displayedIds, first, 'eigene-id');
+    const reloadedSecond = insertMessageIfNew(document, list, displayedIds, second, 'eigene-id');
+
+    assert.equal(fromHistory, true);
+    assert.equal(fromStream, false);
+    assert.equal(reloadedFirst, false);
+    assert.equal(reloadedSecond, true);
+    assert.equal(list.children.length, 2);
+    assert.equal(countMessagesWithId(list, first.id), 1);
+    assert.equal(countMessagesWithId(list, second.id), 1);
+});
+
+/**
+ * Kommt eine ältere Nachricht später an (zum Beispiel beim Neuladen des
+ * Verlaufs), steht sie trotzdem an ihrem Platz: die älteste oben (S2).
+ */
+test('Nachrichten bleiben nach Zeit sortiert', () => {
+    const document = createDocument();
+    const list = document.getElementById('list');
+    const displayedIds = new Set();
+    const older = buildMessageWithId('bbbbbbbb-0000-4000-8000-000000000001', 'älter', '2026-12-17T10:00:00Z');
+    const newer = buildMessageWithId('bbbbbbbb-0000-4000-8000-000000000002', 'neuer', '2026-12-17T10:05:00Z');
+
+    insertMessageIfNew(document, list, displayedIds, newer, 'eigene-id');
+    insertMessageIfNew(document, list, displayedIds, older, 'eigene-id');
+
+    const firstElement = list.children[0];
+    const secondElement = list.children[1];
+    assert.equal(firstElement.dataset.messageId, older.id);
+    assert.equal(secondElement.dataset.messageId, newer.id);
 });

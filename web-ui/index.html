@@ -15,9 +15,11 @@
     <script type="module" src="app.js"></script>
 </head>
 <body>
-    <!-- Kopfzeile: Titel der App -->
+    <!-- Kopfzeile: Titel der App und Verbindungsstatus -->
     <header class="top-bar">
         <span class="app-title">CHAT</span>
+        <!-- Verbindungsstatus des Live-Streams (Spezifikation 5.7) -->
+        <span id="connection-status" class="connection-status" hidden></span>
     </header>
 
     <!-- Startbildschirm: Name eingeben (Spezifikation 5.1) -->

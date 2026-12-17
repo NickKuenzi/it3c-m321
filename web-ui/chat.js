@@ -101,3 +101,44 @@ export function createMessageElement(document, message, ownSenderId) {
     item.append(header, text);
     return item;
 }
+
+/**
+ * Fügt eine Nachricht in die Liste ein, aber nur, wenn ihre ID noch nicht
+ * angezeigt wird. displayedIds merkt sich alle angezeigten IDs. Die ID vergibt
+ * der Server, darum ist sie im Verlauf und im Stream dieselbe. So erscheint
+ * eine Nachricht genau einmal, auch wenn sie nach einer Neuverbindung aus dem
+ * Verlauf und aus dem Stream kommt (S3, S5).
+ *
+ * Die Liste bleibt nach sentAt sortiert: Kommt eine ältere Nachricht später an
+ * (zum Beispiel beim Neuladen des Verlaufs), rutscht sie an ihren Platz.
+ *
+ * Gibt true zurück, wenn die Nachricht neu war und eingefügt wurde.
+ */
+export function insertMessageIfNew(document, list, displayedIds, message, ownSenderId) {
+    if (displayedIds.has(message.id)) {
+        return false;
+    }
+    displayedIds.add(message.id);
+
+    const element = createMessageElement(document, message, ownSenderId);
+    const sentAtMillis = Date.parse(message.sentAt);
+    element.dataset.sentAtMillis = String(sentAtMillis);
+    const laterElement = findFirstLaterMessage(list, sentAtMillis);
+    list.insertBefore(element, laterElement);
+    return true;
+}
+
+/**
+ * Sucht in der Liste die erste Nachricht, die später gesendet wurde. Vor ihr
+ * gehört die neue Nachricht hin. Gibt es keine, ist das Ergebnis null, und
+ * insertBefore hängt die Nachricht ans Ende.
+ */
+function findFirstLaterMessage(list, sentAtMillis) {
+    for (const child of list.children) {
+        const childMillis = Number(child.dataset.sentAtMillis);
+        if (childMillis > sentAtMillis) {
+            return child;
+        }
+    }
+    return null;
+}
