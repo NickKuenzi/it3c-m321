@@ -207,4 +207,26 @@ chat-service, batch-writer und an der Datenbank wurde nichts geändert.
 
 ## Änderungen am Plan
 
-Noch keine.
+### 17.12.2026: Browser soll die Dateien der Oberfläche immer neu prüfen
+
+**Was sich ändert:** Ein zusätzlicher Commit nach Schritt 7. In `gateway/nginx.conf` bekommen die
+Dateien der Oberfläche (`location /`) die Antwortzeile `Cache-Control: no-cache`. Der Browser darf
+die Dateien weiter zwischenspeichern, muss aber vor jeder Verwendung beim gateway nachfragen, ob
+sie noch aktuell sind. Sind sie unverändert, antwortet nginx kurz mit 304 und es wird nichts
+nochmals geladen.
+
+**Änderungsgrund:** Beim Prüfen von Schritt 3 gefunden: Nach dem Neubau des gateway zeigte der
+Browser noch die alte Platzhalterseite aus seinem Zwischenspeicher, erst nach dem Neuladen ohne
+Zwischenspeicher die neue Seite. Bei der Abnahme werden viele Projekte nacheinander unter derselben
+Adresse `http://localhost:8080` geöffnet. Ohne diese Zeile könnte der Browser `index.html` oder
+`app.js` eines anderen Projekts verwenden, und S1 bis S7 würden mit fremdem Code geprüft.
+
+**Auftrag an die KI:** Ergänze in `gateway/nginx.conf` im Block `location /` die Antwortzeile
+`Cache-Control: no-cache`, mit einem Kommentar, warum. Die Blöcke für `/api/` bleiben unverändert.
+
+**Test:** `docker compose up -d --build gateway`, dann im Browser die Antwort auf `/app.js` ansehen:
+`Cache-Control: no-cache` steht in den Antwortzeilen. Die Seite funktioniert wie vorher.
+
+**Commit:** `fix: Browser prueft die Dateien der Oberflaeche bei jedem Laden`
+
+**Geprüft und korrigiert:**
