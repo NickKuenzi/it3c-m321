@@ -229,4 +229,7 @@ Adresse `http://localhost:8080` geöffnet. Ohne diese Zeile könnte der Browser 
 
 **Commit:** `fix: Browser prueft die Dateien der Oberflaeche bei jedem Laden`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** Nach `docker compose up -d --build gateway` tragen `/`, `/app.js`,
+`/chat.js` und `/style.css` die Antwortzeile `Cache-Control: no-cache`; die Antworten unter
+`/api/` sind unverändert. Die Seite funktioniert wie vorher: Beitreten, «Verbunden», der Verlauf
+von «Allgemein» erscheint. Sonst nichts geändert.
