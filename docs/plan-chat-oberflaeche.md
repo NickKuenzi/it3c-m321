@@ -172,7 +172,14 @@ verhindert in beiden Fällen die Liste der angezeigten IDs.
 
 **Commit:** `docs: README fuer die Chat-Oberflaeche`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** Das README hat einen neuen Abschnitt «Chat-Oberfläche: starten und
+benutzen» mit `.env` anlegen, `docker compose up -d --build`, `http://localhost:8080`, den
+Befehlen für beide Testläufe (Oberfläche in Docker und chat-service mit Maven, auch als
+Docker-Befehl ohne Java) und einer Kurztabelle zu S1 bis S8. Die Tabelle «Stand» ist nachgeführt
+(gateway und web-ui vorhanden, chat-service mit `GET /messages`), Spezifikation und Plan stehen bei
+den Dokumenten. Kontrolliert: `.gitignore` enthält `.env` und `node_modules/`, in `web-ui/` gibt
+es keinen Ordner `node_modules` (er entsteht nur im Docker-Image der Tests). Über jeder Funktion
+in `app.js` und `chat.js` steht ein Kommentar. Am Code wurde in diesem Schritt nichts geändert.
 
 ---
 
