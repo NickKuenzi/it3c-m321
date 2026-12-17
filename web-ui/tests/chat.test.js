@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { createMessageElement, formatTime, isBlank, isOwnMessage } from '../chat.js';
+import { createMessageElement, describeSendError, formatTime, isBlank, isOwnMessage } from '../chat.js';
 
 /** Eine Nachricht im Format des Servers (Spezifikation 4.2). */
 function buildMessage(content, senderId) {
@@ -103,4 +103,20 @@ test('leerer Text wird erkannt', () => {
     assert.equal(isBlank('\n\t '), true);
     assert.equal(isBlank('Hallo'), false);
     assert.equal(isBlank('  x  '), false);
+});
+
+/**
+ * S7: Jeder Fehler beim Senden ergibt eine verständliche Meldung. Bei 502
+ * (chat-service gestoppt) und ohne Antwort sagt sie, dass der Text noch im
+ * Eingabefeld steht.
+ */
+test('Fehler beim Senden ergeben eine verständliche Meldung', () => {
+    const serviceStopped = describeSendError(502);
+    const noConnection = describeSendError(null);
+    const rejected = describeSendError(400);
+
+    assert.match(serviceStopped, /nicht erreichbar/);
+    assert.match(serviceStopped, /Eingabefeld/);
+    assert.match(noConnection, /Eingabefeld/);
+    assert.match(rejected, /abgelehnt/);
 });

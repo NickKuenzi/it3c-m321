@@ -40,6 +40,11 @@
             <h2 id="room-title" class="room-title"></h2>
             <ul id="message-list" class="message-list"></ul>
             <p id="error-message" class="error-message" hidden></p>
+            <!-- Eingabe: Senden mit Knopf oder Enter (S6, S7) -->
+            <form id="message-form" class="message-form">
+                <input id="message-input" type="text" placeholder="Nachricht eingeben..." autocomplete="off">
+                <button id="send-button" type="submit" disabled>Senden</button>
+            </form>
         </div>
     </section>
 </body>

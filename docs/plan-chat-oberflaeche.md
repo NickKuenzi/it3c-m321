@@ -115,7 +115,16 @@ Zwischenspeicher; nach dem Neuladen ohne Zwischenspeicher war die neue Seite da.
 
 **Commit:** `feat: Nachrichten senden, Text bleibt bei Fehler im Eingabefeld`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** `docker compose run --rm --build web-ui-tests` grün (7 Tests, neu der
+Test für die Fehlermeldungen). Im Browser: «Senden» ist bei leerem Feld und bei nur Leerzeichen
+gesperrt (S6); nach dem Senden ist das Feld leer und die Nachricht steht in der Datenbank.
+`<img src=x onerror=alert(1)>` erscheint im Verlauf als Text, es entsteht kein Element `img`, kein
+Alarm; 2000 Zeichen ohne Leerzeichen brechen um, die Seite wird nicht breiter (S6). Eigene
+Nachrichten stehen rechts. S7: Nach `docker compose stop chat-service` antwortet der gateway nach
+etwa 4 s mit 502, die Meldung «Der Chat-Server ist gerade nicht erreichbar …» erscheint und der
+Text bleibt im Feld. Nach `docker compose start chat-service` ging dieselbe Nachricht durch. Die
+Prüfung auf leeren Text stand schon seit Schritt 3 in `chat.js` (`isBlank`, dort für den Namen
+gebraucht) und hat dort ihren Test; neu in diesem Schritt ist `describeSendError` mit Test.
 
 ---
 

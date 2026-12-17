@@ -28,6 +28,25 @@ export function isBlank(text) {
 }
 
 /**
+ * Die Meldung, wenn eine Nachricht nicht angenommen wurde (S7). status ist der
+ * HTTP-Status der Antwort, oder null, wenn gar keine Antwort kam (kein Netz).
+ * 502 kommt vom gateway, wenn der chat-service nicht läuft, 503 vom
+ * chat-service, wenn RabbitMQ nicht erreichbar ist.
+ */
+export function describeSendError(status) {
+    if (status === 400) {
+        return 'Die Nachricht wurde abgelehnt, weil sie ungültig ist.';
+    }
+    if (status === 502 || status === 503 || status === 504) {
+        return 'Der Chat-Server ist gerade nicht erreichbar. Deine Nachricht steht noch im Eingabefeld, versuche es gleich nochmals.';
+    }
+    if (status === null) {
+        return 'Keine Verbindung zum Server. Deine Nachricht steht noch im Eingabefeld, versuche es gleich nochmals.';
+    }
+    return 'Die Nachricht konnte nicht gesendet werden (Fehler ' + status + '). Sie steht noch im Eingabefeld.';
+}
+
+/**
  * Macht aus sentAt (ISO-Zeit vom Server, in UTC) die Uhrzeit HH:mm in der
  * Zeitzone des Browsers (Spezifikation 5.5).
  */

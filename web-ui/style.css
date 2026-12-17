@@ -172,6 +172,18 @@ button:disabled {
     white-space: pre-wrap;
 }
 
+/* Eingabezeile unten: Feld nimmt den Platz, Knopf rechts daneben */
+.message-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.message-form input {
+    flex: 1;
+    min-width: 0;
+}
+
 /* Fehlermeldung, gut sichtbar */
 .error-message {
     margin: 8px 0 0;

@@ -5,7 +5,7 @@
  *
  * Was man ohne Browser testen kann, steht in chat.js.
  */
-import { ROOMS, createMessageElement, isBlank } from './chat.js';
+import { ROOMS, createMessageElement, describeSendError, isBlank } from './chat.js';
 
 /**
  * Die Absender-ID dieses Fensters. Jedes Fenster erzeugt beim Laden eine neue,
@@ -29,6 +29,12 @@ const roomList = document.getElementById('room-list');
 const roomTitle = document.getElementById('room-title');
 const messageList = document.getElementById('message-list');
 const errorMessage = document.getElementById('error-message');
+const messageForm = document.getElementById('message-form');
+const messageInput = document.getElementById('message-input');
+const sendButton = document.getElementById('send-button');
+
+/** Läuft gerade ein Sendeversuch? Dann bleibt der Knopf gesperrt. */
+let sending = false;
 
 /**
  * Startbildschirm: Der Knopf «Beitreten» ist nur aktiv, wenn ein Name dasteht,
@@ -53,6 +59,7 @@ function joinChat(event) {
     chatScreen.hidden = false;
     const firstRoom = ROOMS[0];
     selectRoom(firstRoom.id);
+    messageInput.focus();
 }
 
 /** Baut links die Liste der Räume, je einen Knopf pro Raum (Spezifikation 5.3). */
@@ -131,6 +138,62 @@ async function loadHistory(roomId) {
     }
 }
 
+/**
+ * Der Knopf «Senden» ist nur aktiv, wenn Text dasteht, der nicht nur aus
+ * Leerzeichen besteht, und gerade kein anderer Sendeversuch läuft (S6).
+ */
+function updateSendButton() {
+    const textIsBlank = isBlank(messageInput.value);
+    sendButton.disabled = textIsBlank || sending;
+}
+
+/**
+ * Sendet die Nachricht an POST /api/messages (Spezifikation 4.3).
+ *
+ * Das Eingabefeld wird erst geleert, wenn der Server mit 202 antwortet. Bei
+ * jedem anderen Ergebnis, auch wenn gar keine Antwort kommt, bleibt der Text
+ * stehen und eine Meldung erscheint (S7).
+ */
+async function sendMessage(event) {
+    event.preventDefault();
+    const text = messageInput.value;
+    if (isBlank(text) || sending || currentRoomId === null) {
+        return;
+    }
+    const request = {
+        roomId: currentRoomId,
+        senderId: ownSenderId,
+        senderName: ownName,
+        content: text,
+    };
+    const requestBody = JSON.stringify(request);
+
+    sending = true;
+    updateSendButton();
+    let status;
+    try {
+        const response = await fetch('/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: requestBody,
+        });
+        status = response.status;
+    } catch (networkError) {
+        status = null;
+    }
+    sending = false;
+
+    if (status === 202) {
+        messageInput.value = '';
+        hideError();
+    } else {
+        const errorText = describeSendError(status);
+        showError(errorText);
+    }
+    updateSendButton();
+    messageInput.focus();
+}
+
 /** Hängt eine Nachricht unten an die Liste und scrollt zu ihr. */
 function showMessage(message) {
     const messageElement = createMessageElement(document, message, ownSenderId);
@@ -154,6 +217,8 @@ function hideError() {
 function start() {
     nameInput.addEventListener('input', updateJoinButton);
     nameForm.addEventListener('submit', joinChat);
+    messageInput.addEventListener('input', updateSendButton);
+    messageForm.addEventListener('submit', sendMessage);
     showRoomList();
     updateJoinButton();
 }
