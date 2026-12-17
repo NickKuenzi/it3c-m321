@@ -1,0 +1,182 @@
+/*
+ * Aussehen der Chat-Oberfläche. Schlicht und bedienbar: Räume links,
+ * Nachrichten in der Mitte, eigene Nachrichten rechts in Blau, fremde
+ * links in Grau (Spezifikation 5.2 und 5.4).
+ */
+
+/* Grundlage für die ganze Seite */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: #f2f4f7;
+    color: #1f2328;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Elemente mit hidden bleiben unsichtbar, auch wenn unten display gesetzt ist */
+[hidden] {
+    display: none !important;
+}
+
+/* Kopfzeile */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: #1f3a5f;
+    color: white;
+}
+
+.app-title {
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+/* Startbildschirm */
+.start-screen {
+    margin: 80px auto;
+    padding: 32px;
+    width: 360px;
+    background: white;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.name-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+}
+
+input,
+button {
+    font: inherit;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #c5cbd3;
+}
+
+button {
+    background: #1f6feb;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #9aa4b2;
+    cursor: not-allowed;
+}
+
+/* Chatbildschirm: zwei Spalten, die Nachrichten füllen den Rest der Höhe */
+.chat-screen {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+/* Raumliste links */
+.rooms {
+    width: 200px;
+    padding: 16px;
+    background: white;
+    border-right: 1px solid #d8dde3;
+}
+
+.room-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.room-button {
+    width: 100%;
+    text-align: left;
+    background: #eef1f5;
+    color: #1f2328;
+}
+
+.room-button.selected {
+    background: #1f6feb;
+    color: white;
+}
+
+/* Nachrichtenbereich */
+.conversation {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 16px;
+}
+
+.room-title {
+    margin: 0 0 12px;
+}
+
+.message-list {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Eine Nachricht. overflow-wrap: anywhere bricht auch 2000 Zeichen ohne
+   Leerzeichen um, statt das Layout zu sprengen (S6). */
+.message {
+    max-width: 70%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+/* Eigene Nachrichten rechts und blau, fremde links und grau (S3) */
+.message.own {
+    align-self: flex-end;
+    background: #d6e8ff;
+}
+
+.message.foreign {
+    align-self: flex-start;
+    background: white;
+}
+
+.message-header {
+    display: flex;
+    gap: 12px;
+    font-size: 0.8em;
+    color: #57606a;
+}
+
+.message-sender {
+    font-weight: bold;
+}
+
+.message-text {
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+}
+
+/* Fehlermeldung, gut sichtbar */
+.error-message {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #ffe3e3;
+    color: #a40e26;
+}

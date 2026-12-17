@@ -1,16 +1,46 @@
 <!doctype html>
 <!--
-  Platzhalter für die Chat-Oberfläche (Plan Schritt 2).
-  Zeigt nur, dass der gateway die Seite ausliefert. Die eigentliche
-  Oberfläche kommt in Schritt 3.
+  Die Chat-Oberfläche (Spezifikation 5). Eine einzige Seite mit zwei
+  Bildschirmen: Startbildschirm (Name eingeben) und Chatbildschirm
+  (Räume links, Nachrichten in der Mitte). Umgeschaltet wird mit dem
+  Attribut hidden, die Seite lädt dabei nie neu.
+  Der Code dazu steht in app.js, die testbaren Bausteine in chat.js.
 -->
 <html lang="de">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chat</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
 </head>
 <body>
-    <h1>Chat</h1>
-    <p>Die Oberfläche folgt.</p>
+    <!-- Kopfzeile: Titel der App -->
+    <header class="top-bar">
+        <span class="app-title">CHAT</span>
+    </header>
+
+    <!-- Startbildschirm: Name eingeben (Spezifikation 5.1) -->
+    <section id="start-screen" class="start-screen">
+        <h1>Willkommen im Chat</h1>
+        <form id="name-form" class="name-form">
+            <label for="name-input">Dein Name:</label>
+            <input id="name-input" type="text" maxlength="40" autocomplete="off" autofocus>
+            <button id="join-button" type="submit" disabled>Beitreten</button>
+        </form>
+    </section>
+
+    <!-- Chatbildschirm: Räume links, Nachrichten in der Mitte (Spezifikation 5.2) -->
+    <section id="chat-screen" class="chat-screen" hidden>
+        <nav class="rooms">
+            <h2>Räume</h2>
+            <ul id="room-list" class="room-list"></ul>
+        </nav>
+        <div class="conversation">
+            <h2 id="room-title" class="room-title"></h2>
+            <ul id="message-list" class="message-list"></ul>
+            <p id="error-message" class="error-message" hidden></p>
+        </div>
+    </section>
 </body>
 </html>

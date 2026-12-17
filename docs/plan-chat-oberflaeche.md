@@ -90,7 +90,16 @@ habe ich so übernommen.
 
 **Commit:** `feat: Startbildschirm, Raumliste und Verlauf in der Oberflaeche`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** `docker compose run --rm --build web-ui-tests` grün (6 Tests in
+`web-ui/tests/chat.test.js`, darunter der Test zu S6: `<img src=x onerror=alert(1)>` erscheint als
+Text, es entsteht kein Element `img`). Im Browser unter `http://localhost:8080`: «Beitreten» ist
+gesperrt, solange kein Name oder nur Leerzeichen dasteht; mit Name öffnet sich der Chatbildschirm,
+Raum «Allgemein» zeigt den Verlauf mit Absender und Uhrzeit (S2), fremde Nachricht links. In
+`chat.js` kontrolliert: Text vom Server nur mit `textContent`, nie mit `innerHTML`. Die KI hat die
+testbare Logik in `chat.js` getrennt von `app.js`, damit die Tests sie ohne Browser laden können, und
+die Räume «Allgemein» und «Projekt» mit denselben IDs wie Raum A und B aus Bewertung 2 angelegt.
+Beides übernommen. Beim ersten Öffnen zeigte der Browser noch die alte Platzhalterseite aus seinem
+Zwischenspeicher; nach dem Neuladen ohne Zwischenspeicher war die neue Seite da.
 
 ---
 

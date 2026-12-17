@@ -1,0 +1,9 @@
+{
+  "name": "chat-web-ui-tests",
+  "private": true,
+  "description": "Nur für die Tests der Oberfläche. Wird im Docker-Image installiert, node_modules kommt nie ins Repo.",
+  "type": "module",
+  "dependencies": {
+    "jsdom": "26.1.0"
+  }
+}

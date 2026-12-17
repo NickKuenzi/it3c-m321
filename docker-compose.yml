@@ -89,6 +89,15 @@ services:
     networks:
       - chat-net
 
+  # Tests der Oberfläche (Spezifikation 7.3). Läuft nicht mit "up", nur
+  # ausdrücklich mit: docker compose run --rm --build web-ui-tests
+  web-ui-tests:
+    build:
+      context: .
+      dockerfile: web-ui/tests/Dockerfile
+    profiles:
+      - test
+
 # Nur der gateway hat einen ports:-Eintrag. Alle anderen Dienste sind
 # ausschliesslich im Docker-Netz chat-net erreichbar.
 networks:

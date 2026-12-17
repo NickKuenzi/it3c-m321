@@ -1,0 +1,84 @@
+/**
+ * Bausteine der Chat-Oberfläche, die man ohne Browser testen kann.
+ *
+ * Diese Datei kennt keine Buttons und keinen Server. Sie baut nur Dinge:
+ * ein Element für eine Nachricht, eine Uhrzeit, eine Prüfung. app.js holt
+ * die Daten und hängt das Ergebnis in die Seite. So können die Tests in
+ * web-ui/tests genau diese Funktionen mit jsdom prüfen (Spezifikation 7.3).
+ */
+
+/**
+ * Die festen Räume (Spezifikation 5.3). Räume anlegen gehört nicht zur
+ * Aufgabe, darum stehen sie hier. Die IDs von «Allgemein» und «Projekt» sind
+ * dieselben wie Raum A und B in scripts/send.sh aus Bewertung 2.
+ */
+export const ROOMS = [
+    { id: '5e2a9c10-1111-4d7e-8a3b-2c4d6e8f0a1b', name: 'Allgemein' },
+    { id: '7c4e1d22-2222-4f9a-9b5c-3d5e7f9a1b2c', name: 'Projekt' },
+    { id: '9a6f3e44-3333-4a1b-8c7d-4e6f8a0b2c3d', name: 'Freizeit' },
+];
+
+/**
+ * Ist der Text leer oder besteht er nur aus Leerzeichen? Dann darf er nicht
+ * gesendet werden (S6), und ein Name aus Leerzeichen ist auch kein Name.
+ */
+export function isBlank(text) {
+    const trimmedText = text.trim();
+    return trimmedText.length === 0;
+}
+
+/**
+ * Macht aus sentAt (ISO-Zeit vom Server, in UTC) die Uhrzeit HH:mm in der
+ * Zeitzone des Browsers (Spezifikation 5.5).
+ */
+export function formatTime(sentAt) {
+    const date = new Date(sentAt);
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return hours + ':' + minutes;
+}
+
+/**
+ * Stammt die Nachricht aus diesem Fenster? Entscheidend ist die senderId,
+ * nicht der Name: Zwei Fenster mit demselben Namen bleiben so verschieden
+ * (Spezifikation 5.4).
+ */
+export function isOwnMessage(message, ownSenderId) {
+    return message.senderId === ownSenderId;
+}
+
+/**
+ * Baut das Listenelement für eine Nachricht: Absender, Uhrzeit, Text.
+ *
+ * Alles, was vom Server kommt, wird mit textContent eingesetzt und nie mit
+ * innerHTML. textContent behandelt <img src=x onerror=…> als gewöhnliche
+ * Zeichen, der Browser baut daraus kein Element und führt nichts aus (S6).
+ *
+ * document wird übergeben, damit die Tests das Dokument von jsdom
+ * hineingeben können.
+ */
+export function createMessageElement(document, message, ownSenderId) {
+    const item = document.createElement('li');
+    const isOwn = isOwnMessage(message, ownSenderId);
+    item.className = isOwn ? 'message own' : 'message foreign';
+    item.dataset.messageId = message.id;
+
+    const header = document.createElement('div');
+    header.className = 'message-header';
+
+    const sender = document.createElement('span');
+    sender.className = 'message-sender';
+    sender.textContent = message.senderName;
+
+    const time = document.createElement('span');
+    time.className = 'message-time';
+    time.textContent = formatTime(message.sentAt);
+
+    const text = document.createElement('p');
+    text.className = 'message-text';
+    text.textContent = message.content;
+
+    header.append(sender, time);
+    item.append(header, text);
+    return item;
+}
