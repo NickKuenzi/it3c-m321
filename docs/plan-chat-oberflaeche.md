@@ -64,7 +64,17 @@ Endpunkt in eine eigene Klasse `HistoryController` gelegt statt in `MessageContr
 
 **Commit:** `feat: gateway liefert die Seite aus und leitet /api an den chat-service weiter`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** `docker compose up -d --build` startet alle Dienste, `docker compose ps`
+zeigt nur beim gateway einen Port (`0.0.0.0:8080->8080`), alle anderen nur interne Ports (S1).
+`http://localhost:8080` zeigt die Platzhalterseite. Über den gateway geprüft: `GET /api/messages`
+liefert 200 mit einer Liste, eine ungültige `roomId` 400; `GET /api/stream` antwortet sofort mit
+`text/event-stream` und `:connected`; eine Nachricht per `POST /api/messages` (202) kam nach etwa
+0,1 s im Stream an und stand danach im Verlauf. Damit ist das Puffern wirklich aus. Beim ersten
+Start ist PostgreSQL abgestürzt, weil auf diesem Rechner die `.env` fehlte; mit
+`copy .env.example .env` lief es. In `nginx.conf` kontrolliert: `/api/` wird ohne `/api` an
+`chat-service:8080` weitergegeben, der Name wird über den Docker-DNS `127.0.0.11` immer neu
+aufgelöst. Die KI hat in die nginx-Konfiguration zu jeder Einstellung den Grund geschrieben, das
+habe ich so übernommen.
 
 ---
 
