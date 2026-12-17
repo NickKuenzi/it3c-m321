@@ -2,6 +2,7 @@ package ch.benedict.m321.chatservice.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,6 +21,19 @@ class MessageExceptionHandlerTest {
         AmqpException exception = new AmqpException("Broker nicht erreichbar");
 
         ResponseEntity<String> response = handler.handleBrokerNotAvailable(exception);
+
+        assertEquals(503, response.getStatusCode().value());
+        assertNotNull(response.getBody());
+    }
+
+    /** Ist PostgreSQL weg, antwortet der Verlauf mit 503 statt 500 (Spezifikation 4.2). */
+    @Test
+    void answersWithServiceUnavailableWhenDatabaseIsDown() {
+        MessageExceptionHandler handler = new MessageExceptionHandler();
+        DataAccessResourceFailureException exception =
+                new DataAccessResourceFailureException("Datenbank nicht erreichbar");
+
+        ResponseEntity<String> response = handler.handleDatabaseNotAvailable(exception);
 
         assertEquals(503, response.getStatusCode().value());
         assertNotNull(response.getBody());

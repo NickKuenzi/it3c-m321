@@ -23,6 +23,12 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      # Nur zum Lesen des Verlaufs. Bewusst kein depends_on auf postgres:
+      # Die Live-Zustellung soll auch ohne Datenbank laufen.
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     depends_on:
       rabbitmq:
         condition: service_healthy

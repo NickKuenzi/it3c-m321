@@ -40,7 +40,15 @@ Zuerst kommt der fehlende Teil im Backend, weil die Oberfläche ohne Verlauf nic
 
 **Commit:** `feat: Verlauf eines Raums ueber GET /messages lesen`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** Test `mvn -pl chat-service -am test` grün (39 Tests, davon 6 neue: 5 in
+`HistoryControllerIntegrationTest`, 1 in `MessageExceptionHandlerTest`). In `MessageHistory` kontrolliert:
+Die innere Abfrage holt die 100 neuesten Nachrichten des Raums, die äussere dreht sie um, damit die
+älteste zuerst kommt (Spezifikation 4.2). Der chat-service liest nur, es gibt kein INSERT. Ungültige
+oder fehlende `roomId` gibt 400, Datenbank weg gibt 503 über `MessageExceptionHandler`. In
+`docker-compose.yml` bekommt der chat-service die `POSTGRES_*`-Variablen, aber bewusst kein
+`depends_on` auf postgres, damit die Live-Zustellung auch ohne Datenbank startet. Die KI hat den
+Endpunkt in eine eigene Klasse `HistoryController` gelegt statt in `MessageController`, weil Senden
+über RabbitMQ und Lesen über PostgreSQL zwei verschiedene Wege sind. Das habe ich übernommen.
 
 ---
 

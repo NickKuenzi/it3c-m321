@@ -33,6 +33,20 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- Lesen des Verlaufs aus PostgreSQL mit JdbcTemplate. Der chat-service
+             liest nur, geschrieben wird weiterhin nur vom batch-writer. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+        </dependency>
+
+        <!-- Treiber für PostgreSQL, nur zur Laufzeit gebraucht -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Lombok erzeugt Logger und Konstruktoren beim Uebersetzen.
              "optional" heisst: nur wir brauchen es, niemand der uns benutzt. -->
         <dependency>
@@ -61,6 +75,12 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>rabbitmq</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Startet im Test eine echte PostgreSQL im Container (Verlauf) -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

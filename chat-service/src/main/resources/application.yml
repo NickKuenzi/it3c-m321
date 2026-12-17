@@ -14,6 +14,16 @@ spring:
         # Live-Queue im Voraus. Vorgabe von Spring wären 250. Zusammen mit
         # queue-max-length ergibt das die Obergrenze 1000 (S6).
         prefetch: 10
+  datasource:
+    # Nur für den Verlauf (GET /messages). Im Docker-Netz heisst die Datenbank
+    # "postgres". Zugangsdaten kommen aus .env, wie beim batch-writer.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:5432/${POSTGRES_DB:chat}
+    username: ${POSTGRES_USER:chat}
+    password: ${POSTGRES_PASSWORD:chat}
+    hikari:
+      # Ist die Datenbank weg, soll der Verlauf nach 3 s mit 503 antworten,
+      # statt 30 s (Vorgabe) zu warten (Spezifikation 4.2).
+      connection-timeout: 3000
 
 server:
   port: 8080
@@ -30,6 +40,11 @@ live-delivery:
   # So viele Nachrichten pro Raum merkt sich jede Instanz zum Nachholen
   # (Spezifikation 4.1). Reserve für S7 mit 50 Nachrichten.
   buffer-size-per-room: 100
+
+history:
+  # So viele Nachrichten liefert GET /messages höchstens, die neuesten eines
+  # Raums (Spezifikation 4.2).
+  max-messages: 100
 
 logging:
   level:
