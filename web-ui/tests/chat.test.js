@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { createMessageElement, describeSendError, formatTime, insertMessageIfNew, isBlank, isOwnMessage } from '../chat.js';
+import { createMessageElement, describeSendError, formatTime, insertMessageIfNew, isBlank, isOwnMessage, replaceSmileys } from '../chat.js';
 
 /** Eine Nachricht im Format des Servers (Spezifikation 4.2). */
 function buildMessage(content, senderId) {
@@ -184,4 +184,28 @@ test('Nachrichten bleiben nach Zeit sortiert', () => {
     const secondElement = list.children[1];
     assert.equal(firstElement.dataset.messageId, older.id);
     assert.equal(secondElement.dataset.messageId, newer.id);
+});
+
+/** Extra Smileys: die Zeichenfolgen aus Spezifikation 6 werden zu Emojis. */
+test('Smileys werden zu Emojis', () => {
+    const replaced = replaceSmileys('Hallo :) super :D (y)');
+
+    assert.equal(replaced, 'Hallo 🙂 super 😄 👍');
+});
+
+/**
+ * Smileys geben den Schutz aus S6 nicht auf: HTML mit Smiley erscheint als
+ * Text mit Emoji, und es entsteht trotzdem kein Element img.
+ */
+test('Smileys und HTML: Emoji erscheint, HTML bleibt Text', () => {
+    const document = createDocument();
+    const message = buildMessage('<img src=x onerror=alert(1)> :)', 'fremde-id');
+
+    const element = createMessageElement(document, message, 'eigene-id');
+    const list = document.getElementById('list');
+    list.append(element);
+
+    const text = element.querySelector('.message-text');
+    assert.equal(text.textContent, '<img src=x onerror=alert(1)> 🙂');
+    assert.equal(document.querySelector('img'), null);
 });

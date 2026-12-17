@@ -195,7 +195,13 @@ in `app.js` und `chat.js` steht ein Kommentar. Am Code wurde in diesem Schritt n
 
 **Commit:** `feat: Smileys beim Anzeigen als Emojis`
 
-**Geprüft und korrigiert:**
+**Geprüft und korrigiert:** `docker compose run --rm --build web-ui-tests` grün (11 Tests, neu
+die zwei Tests zu den Smileys). Im Browser mit zwei Fenstern: Anna sendet
+`Smileys :) :D (y) ;) <3 :P :(`, bei Ben erscheint «Smileys 🙂 😄 👍 😉 ❤️ 😛 🙁»; in der Datenbank
+steht der Originaltext mit den Zeichenfolgen. `<img src=x onerror=alert(1)> :)` erscheint als Text mit
+🙂, es entsteht kein Element `img`, kein Alarm (S6 bleibt bestanden). In `chat.js` kontrolliert:
+`replaceSmileys` ersetzt nur im Text, das Ergebnis wird weiterhin mit `textContent` eingesetzt; am
+chat-service, batch-writer und an der Datenbank wurde nichts geändert.
 
 ---
 

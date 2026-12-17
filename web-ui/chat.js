@@ -67,10 +67,40 @@ export function isOwnMessage(message, ownSenderId) {
 }
 
 /**
+ * Die Smileys aus Spezifikation 6: Zeichenfolge und das Emoji, das beim
+ * Anzeigen dafür erscheint. Emojis sind gewöhnliche Textzeichen.
+ */
+export const SMILEYS = [
+    { code: ':)', emoji: '🙂' },
+    { code: ':(', emoji: '🙁' },
+    { code: ':D', emoji: '😄' },
+    { code: ';)', emoji: '😉' },
+    { code: '<3', emoji: '❤️' },
+    { code: '(y)', emoji: '👍' },
+    { code: ':P', emoji: '😛' },
+];
+
+/**
+ * Ersetzt die Smileys im Text durch Emojis (Spezifikation 6). Das passiert nur
+ * beim Anzeigen: Gesendet und gespeichert wird der Originaltext.
+ *
+ * Das Ergebnis ist weiterhin reiner Text. createMessageElement setzt es mit
+ * textContent ein, darum bleibt der Schutz aus S6 bestehen.
+ */
+export function replaceSmileys(text) {
+    let result = text;
+    for (const smiley of SMILEYS) {
+        const parts = result.split(smiley.code);
+        result = parts.join(smiley.emoji);
+    }
+    return result;
+}
+
+/**
  * Baut das Listenelement für eine Nachricht: Absender, Uhrzeit, Text.
  *
  * Alles, was vom Server kommt, wird mit textContent eingesetzt und nie mit
- * innerHTML. textContent behandelt <img src=x onerror=…> als gewöhnliche
+ * innerHTML, auch nachdem die Smileys ersetzt wurden. textContent behandelt <img src=x onerror=…> als gewöhnliche
  * Zeichen, der Browser baut daraus kein Element und führt nichts aus (S6).
  *
  * document wird übergeben, damit die Tests das Dokument von jsdom
@@ -95,7 +125,8 @@ export function createMessageElement(document, message, ownSenderId) {
 
     const text = document.createElement('p');
     text.className = 'message-text';
-    text.textContent = message.content;
+    const textWithSmileys = replaceSmileys(message.content);
+    text.textContent = textWithSmileys;
 
     header.append(sender, time);
     item.append(header, text);
